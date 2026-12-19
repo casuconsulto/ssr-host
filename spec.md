@@ -272,3 +272,21 @@ canonical form the site links to; .html keeps working forever for
 old links (serve directly or 301 to extensionless — decide at build,
 default serve both, canonical tag points extensionless). same rule
 generalizes: no module route should require a file extension to work.
+
+## amendment 2026-12-18 (build): decisions the build made
+
+- kit vendored into this repo (`kit/`, all four lib files;
+  ssr-kit vendor.sh omits badge.js, kit repo should fix).
+  kit-absorbs-host vs dependency stays oz's call.
+- preview deploy = driver service channel on ec2 (registry entry
+  `ssr-host`), tasks-preview pattern. preview hostname needs an
+  explicit porkbun A record to ec2; wildcard preview dns points
+  at cloudzy. api.casuconsulto.click/ssr-host handle is
+  verification-only until dns lands.
+- explorer data: `youtube_matched`/`youtube_unmatched` tables
+  imported from data.json; pre-existing `youtube_links` (115,
+  114 overlapping) left untouched. `audio_file` column on
+  suno_songs, audio urls rebuilt by handler.
+- homepage counts computed from db (static copy's hardcoded nov
+  numbers retired). search/filters/sort = GET form, no-js.
+- routes beyond spec minimum: /lyrics, /youtube (tabs parity).
