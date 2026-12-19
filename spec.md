@@ -185,3 +185,46 @@ rule: nothing by color alone.
 - db canonical move: pipeline, pull scripts, and anything reading
   ozmos.db must be repointed in the same change or they silently read
   the stale vm copy. inventory readers before the move.
+
+## amendment 2026-12-18 22:52 — built on ssr-kit, helper verbs
+
+ssr-kit (ozmos343/ssr-kit, born dec 11 2026) already is the helper
+library for this doctrine: plain commonjs, zero deps, node 18+ —
+`createRouter`, `pageShell`, `escapeHtml`, `fetchJson`, badge injection,
+cache-header and format-negotiation helpers, contract written down
+(full html on arrival, data endpoints linked from source, ?format=,
+edge cache not repo cache, honest failure, escape everything).
+
+the kit was shaped for vercel: consumers vendor lib/*.js into api/_ssr/
+and each project ships its own serverless function. the host inverts
+that: one node process, modules require the kit directly, no vendoring,
+no per-project function. ssr-host does not reinvent the kit; it grows
+the kit a host mode. anything the kit already speaks, the host reuses.
+
+oz's direction (dec 18): like the antigravity plugin helper — a helper
+library that absorbs the boilerplate and speaks in the verbs you need
+to get a module added. module authoring target, ~20 lines like the
+kit's adoption example:
+
+    const { defineModule, route, page, esc } = require('ssr-kit/host');
+
+    module.exports = defineModule({
+      name: 'explorer',
+      hosts: ['suno.casuconsulto.click'],
+      auth: 'public',
+      routes: [
+        route('/', async (ctx) => page(ctx, { title, body })),
+        route('/tracks/:id.html', async (ctx) => { ... }),
+      ],
+    });
+
+verbs the helper must cover so modules never touch raw http:
+defineModule, route, page (shell+theme+badge+alternates), esc,
+redirect, json, notFound, cache policy per route, ctx.identity,
+ctx.theme, module asset serving, error isolation. if a module author
+has to write boilerplate the kit could have eaten, the kit is missing
+a verb — add the verb, don't document the workaround.
+
+open: does ssr-kit absorb the host (kit repo grows host/), or does
+ssr-host depend on ssr-kit as a library? leaning: kit absorbs it —
+one church. oz's call.
