@@ -138,6 +138,9 @@ module.exports = defineModule({
     'suno.preview.casuconsulto.click',
     'ssr-host.preview.casuconsulto.click',
     'localhost', '127.0.0.1',
+    // verification handle only (api.casuconsulto.click/ssr-host)
+    // until preview dns lands; absolute links assume root.
+    'api.casuconsulto.click',
   ],
   auth: 'public',
   routes: [
