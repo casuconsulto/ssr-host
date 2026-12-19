@@ -89,3 +89,16 @@ place; cert issues automatically once dns lands.
 canonical flip · db canonical move + pipeline write path ·
 static retirement · dns A record · name (ssr-host placeholder) ·
 kit-absorbs-host call · module #2 candidate.
+
+## deploy outcome (2026-12-18 night)
+
+driver service deploy succeeded second attempt (first failed
+health: api host missing from explorer hosts list, fixed
+7f56830). token observed live at
+api.casuconsulto.click/ssr-host/.deploy-token, commit 7f56830.
+box proofs repeated on ec2: insert row -> 200 no restart,
+delete -> 404; scratch /boom 500, explorer / 200 after.
+parity curls via api handle all 200 (home, tracks, cat
+extensionless + .html, retro feb track, private track, lyrics,
+youtube), unknown id 404, search 1 entry/1 clip.
+public preview url still waits on the porkbun A record.
