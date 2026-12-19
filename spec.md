@@ -228,3 +228,22 @@ a verb — add the verb, don't document the workaround.
 open: does ssr-kit absorb the host (kit repo grows host/), or does
 ssr-host depend on ssr-kit as a library? leaning: kit absorbs it —
 one church. oz's call.
+
+## amendment 2026-12-18 23:02 — modules keep a lib/
+
+oz: modules still have a lib directory; per-module specifics live there.
+
+    modules/<name>/
+      module.js        # thin: manifest + routes wiring verbs to lib
+      lib/             # per-module specifics: queries, data shaping,
+                       # render helpers only this property needs
+      templates/       # page templates
+      assets/          # css/js/images
+      data/            # module-owned db/files (or path config)
+
+the split: kit/host verbs are the shared language; lib/ is where a
+property's own logic lives, in plain js oz can read. module.js should
+stay small enough to understand at a glance — if it grows logic, that
+logic belongs in lib/. explorer example: lib/queries.js (generated-only
+filter, sibling takes, search), lib/track-page.js (field shaping),
+module.js just wires routes to them.
