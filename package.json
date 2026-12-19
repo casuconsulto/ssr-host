@@ -1,0 +1,1 @@
+{"description":"generalized backend ssr service for casuconsulto properties: one node process, per-property mvc modules, built on ssr-kit","engines":{"node":">=22.5"},"license":"UNLICENSED","main":"server.js","name":"ssr-host","private":true,"scripts":{"start":"node server.js","test":"node --test 'tests/*.test.js'"},"version":"0.1.0"}
