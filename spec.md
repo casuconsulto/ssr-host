@@ -247,3 +247,19 @@ stay small enough to understand at a glance — if it grows logic, that
 logic belongs in lib/. explorer example: lib/queries.js (generated-only
 filter, sibling takes, search), lib/track-page.js (field shaping),
 module.js just wires routes to them.
+
+## amendment 2026-12-18 23:02 — mvc mapping
+
+oz's framing, adopted: templates are the V, lib/ is the M, module.js
+is the C.
+
+- model (lib/): queries, data shaping, domain logic. knows the db,
+  knows nothing about http.
+- view (templates/): dumb. data in, html out. no queries, no logic
+  beyond presentation.
+- controller (module.js): routes + wiring. takes ctx, calls the
+  model, hands the result to the view, returns through kit verbs.
+  thin by construction.
+
+the kit/host sits under all three: routing, auth, themes, cache,
+error isolation — the framework the mvc lives inside.
