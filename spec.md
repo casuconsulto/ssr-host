@@ -263,3 +263,12 @@ is the C.
 
 the kit/host sits under all three: routing, auth, themes, cache,
 error isolation — the framework the mvc lives inside.
+
+## amendment 2026-12-18 23:03 — extensionless links
+
+oz: allow links without the .html extension. /tracks/{id} and
+/tracks/{id}.html both serve the track page. extensionless is the
+canonical form the site links to; .html keeps working forever for
+old links (serve directly or 301 to extensionless — decide at build,
+default serve both, canonical tag points extensionless). same rule
+generalizes: no module route should require a file extension to work.
