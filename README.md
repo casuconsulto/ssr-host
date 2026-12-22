@@ -1,28 +1,32 @@
 # ssr-host
 
-the generalized backend ssr service for casuconsulto properties
-(oz, dec 18 2026): one node process, each property a module that
-explains how to render itself. databases for all the things,
-server-side rendering for all the things. spec: `spec.md`.
-build record: `BUILD-RECORD.md`.
+a small server-side-rendering host for the casuconsulto.click
+family of personal sites: one Node.js process serves several
+sites ("properties"), each implemented as a module folder that
+explains how to render itself. instead of every site re-solving
+routing, caching, theming, and deployment separately — or
+pre-generating thousands of static pages — modules query their
+own database at request time and return finished html. javascript
+in the browser only enhances; pages work without it.
 
-plain commonjs, zero dependencies, node >= 22.5 (node:sqlite).
-built on ssr-kit: `kit/` is vendored ssr-kit lib (identical copies —
-re-vendor when the kit changes, never edit `kit/` in place).
+plain CommonJS, zero dependencies. requires Node ≥ 22.5 (it uses
+the built-in `node:sqlite`).
 
-## shape
+## how it works
 
-    server.js            entry: scan modules/, listen
-    host.js              module-authoring verbs + host routing
-    kit/                 vendored ssr-kit (router/html/fetch/badge)
-    modules/<name>/
-      module.js          controller: thin, routes wiring verbs to lib
-      lib/               model: queries, data shaping, domain logic
-      templates/         view: dumb, data in html out
-      assets/            css/js/images, served at /assets/
-      data/              module-owned db/files (never in sync sets)
+the host scans `modules/` at boot and routes requests to modules
+by hostname. a module is a folder:
 
-## adding a module (~20 lines)
+```
+modules/<name>/
+  module.js    controller: routes wiring host verbs to lib code
+  lib/         model: queries, data shaping, domain logic
+  templates/   view: functions, data in → html out
+  assets/      css/js/images, served at /assets/
+  data/        module-owned database/files
+```
+
+adding a site is dropping in a folder and restarting:
 
 ```js
 const { defineModule, route, page, esc } = require('../../host');
@@ -39,29 +43,51 @@ module.exports = defineModule({
 });
 ```
 
-drop the folder in `modules/`, restart. verbs: `defineModule`,
-`route` (per-route cache policy), `page` (kit shell + preview pill +
-noindex), `json`, `notFound`, `redirect`, `esc`. ctx carries
-`params`, `query`, `identity`, `theme`, `preview`, `log`.
-if a module author has to write boilerplate the host could have
-eaten, the host is missing a verb — add the verb.
+host verbs: `defineModule`, `route` (with per-route cache policy),
+`page` (shared page shell), `json`, `notFound`, `redirect`, `esc`.
+the request context (`ctx`) carries `params`, `query`, `identity`,
+`theme`, `preview`, and `log`. rules the host enforces: modules
+own their data; extensionless urls are canonical (`.html` still
+works); a module that throws, at load or per-request, never takes
+its siblings down.
 
-rules: modules own their data; html on arrival, js only enhances;
-extensionless urls canonical, `.html` keeps working; a module that
-throws (load or request) never takes siblings down.
+current modules:
 
-## run
+- `modules/explorer/` — a server-rendered explorer for a music
+  catalog (tracks, lyrics, videos) backed by sqlite; the first
+  real module and the reference example
+- `modules/scratch/` — a deliberate fault-isolation proof module
+  whose route throws; only loaded with `SSR_ENABLE_SCRATCH=1`
 
-    PORT=8032 SSR_PREVIEW=1 node server.js
-    node --test 'tests/*.test.js'
+## structure
 
-env: `PORT`, `HOST`, `SSR_PREVIEW=1` (pill + noindex + no-store),
-`SSR_MODULES_DIR`, `SSR_ENABLE_SCRATCH=1` (fault-isolation proof
-module), `EXPLORER_DB` (explorer module db path override).
+- `server.js` — entry point: scan `modules/`, listen
+- `host.js` — module-authoring verbs + host routing
+- `kit/` — vendored copy of ssr-kit, a sibling library
+  (router/html/fetch/badge helpers). identical copies: re-vendor
+  when the kit changes, never edit `kit/` in place
+- `scripts/import-data.js` — one-off data import for the explorer
+- `tests/` — host tests
+- `spec.md` — design spec; `BUILD-RECORD.md` — build/proof record
 
-## deploy
+## run / test
 
-driver service channel, manifest in deploy-budget registry
-(`ssr-host` entry): ec2 :8032 behind caddy
-`ssr-host.preview.casuconsulto.click`, token verified live.
-preview only until oz flips canonical — see BUILD-RECORD.md.
+```bash
+node server.js                    # http://127.0.0.1:8032
+PORT=8032 SSR_PREVIEW=1 node server.js
+node --test 'tests/*.test.js'     # or: npm test
+```
+
+environment: `PORT` (default 8032), `HOST` (default `127.0.0.1`),
+`SSR_PREVIEW=1` (preview mode: under-development pill, noindex,
+no-store caching), `SSR_MODULES_DIR` (default `./modules`),
+`SSR_ENABLE_SCRATCH=1`, `EXPLORER_DB` (explorer database path
+override), `SSR_DEPLOY_TOKEN_FILE`.
+
+## status
+
+preview-only: deployed behind a reverse proxy at a staging host
+(`ssr-host.preview.casuconsulto.click`) via the shared
+deployment driver; no canonical production site points at it yet.
+[docs/history.md](docs/history.md) holds the previous readme;
+`spec.md` and `BUILD-RECORD.md` carry the design rationale.
